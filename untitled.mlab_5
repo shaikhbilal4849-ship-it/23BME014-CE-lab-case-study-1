@@ -1,0 +1,48 @@
+% Natural Frequency Estimation for a 3-DOF Spring-Mass System
+clear; clc;
+
+%% 1. Define System Parameters
+% Masses (kg)
+m1 = 2; m2 = 2; m3 = 1; 
+
+% Stiffnesses (N/m)
+k1 = 100; k2 = 100; k3 = 100;
+
+%% 2. Construct Matrices
+% Mass Matrix (Diagonal)
+M = [m1, 0,  0;
+     0,  m2, 0;
+     0,  0,  m3];
+
+% Stiffness Matrix (Assembled based on connectivity)
+K = [(k1+k2), -k2,     0;
+     -k2,     (k2+k3), -k3;
+      0,      -k3,      k3];
+
+%% 3. Solve Generalized Eigenvalue Problem
+% V: Eigenvectors (Mode Shapes)
+% D: Eigenvalues (Diagonal matrix of omega^2)
+[V, D] = eig(K, M);
+
+% Extract eigenvalues and calculate frequencies
+eigenvalues = diag(D);
+omega_n = sqrt(eigenvalues);       % Angular frequency (rad/s)
+f_n = omega_n / (2 * pi);          % Cyclic frequency (Hz)
+
+%% 4. Display Results
+fprintf('--- Modal Analysis Results ---\n');
+for i = 1:length(f_n)
+    fprintf('Mode %d: Frequency = %.4f Hz (%.4f rad/s)\n', i, f_n(i), omega_n(i));
+end
+
+%% 5. Plotting Mode Shapes
+figure('Color', 'w');
+modes = 1:3;
+for i = 1:3
+    subplot(3, 1, i);
+    plot([0, V(:,i)'], [0, 1, 2, 3], '-o', 'LineWidth', 2, 'MarkerFaceColor', 'b');
+    grid on;
+    title(['Mode Shape ', num2str(i), ' (', num2str(f_n(i), 3), ' Hz)']);
+    ylabel('Mass Index');
+    xlabel('Relative Displacement');
+end
